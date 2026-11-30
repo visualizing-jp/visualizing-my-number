@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>マイナンバーの可視化 ロゴジェネレーター</title>
+<title>マイナンバーの可視化 作例を見る</title>
 <script>document.write('<link rel="stylesheet" href="style.css?t=' + Date.now() + '">');</script>
 <script defer src="analytics.js"></script>
 </head>
@@ -13,17 +13,32 @@
     <h1>マイナンバーの可視化</h1>
     <p>12桁の数字列から、同じルールで異なるロゴをつくる</p>
   </div>
-  <nav class="pages" aria-label="ページ"><a href="index.html">分類から</a><a href="works.html" aria-current="page">作品から</a></nav>
-  <div class="nums">
-    <label>数字列 A<input id="numA" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false"></label>
-    <label>数字列 B<input id="numB" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false"></label>
-    <button type="button" id="btnRandom">ランダム</button>
-    <button type="button" id="btnReset">課題データに戻す</button>
-  </div>
-  <p class="warn" id="warn" role="status"></p>
+  <nav class="pages" aria-label="ページ"><a href="index.html">ルールをつくる</a><a href="works.html" aria-current="page">作例を見る</a></nav>
 </header>
 
-<main id="app"></main>
+<main>
+  <section class="intro">
+    <h2>作例を見る</h2>
+    <p>学生の作品をもとにしたルールの例です。カードを選ぶと、そのルールの読み方と手順が見られます。数字列を変えると、すべての作例がその数字列で描き直されます。</p>
+  </section>
+  <div class="work single">
+    <aside class="stage panel" id="stage" aria-live="polite" hidden></aside>
+    <div class="col">
+      <section class="panel">
+        <h2 class="step-h">数字列を入れる</h2>
+        <p class="lead">12桁の数字列を2つ入れます。2つあるのは、同じルールで違いがはっきり出るかを比べるためです。実際のマイナンバーは入れないでください。</p>
+        <div class="nums">
+          <label>数字列 A<input id="numA" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false"></label>
+          <label>数字列 B<input id="numB" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false"></label>
+          <button type="button" id="btnRandom">ランダム</button>
+          <button type="button" id="btnReset">課題データに戻す</button>
+        </div>
+        <p class="warn" id="warn" role="status"></p>
+      </section>
+      <div id="app"></div>
+    </div>
+  </div>
+</main>
 <div id="printArea" aria-hidden="true"></div>
 
 <script>

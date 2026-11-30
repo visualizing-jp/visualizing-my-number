@@ -1,5 +1,5 @@
 'use strict';
-/* 2つのページで共有する部品：数字列の入力、ルールの詳細表示、書き出し、対応図からの強調 */
+/* 2つのページで共有する部品：数字列の入力、できたロゴの枠、読み方と書き出し、対応図からの強調 */
 (function () {
   const { logoSVG, legendBlock, mappingBlock, sheetSVG, clean, esc, group } = MN;
   const DEF = ['083668131698', '640367057080'];
@@ -56,46 +56,103 @@
     set(DEF[0], DEF[1]);
   }
 
-  /* ── ルールの詳細 ── */
+  /* ── できたロゴ(選択肢の横に常に見せる枠) ── */
   const sheetOf = (r, S) => sheetSVG({ rule: r, A: S.A, B: S.B, title: S.title, sid: S.sid, name: S.name });
-  function detailHTML(r, S, withBack) {
+  function stageHTML(r, S) {
+    const logo = dg => `<div class="logo">${logoSVG(r, dg)}<p class="digits">${group(dg)}</p></div>`;
+    return `<p class="stage-label">できたロゴ</p>
+      <div class="logos">${logo(S.A)}${logo(S.B)}</div>
+      <div class="stage-info"><span class="cat">${r.cat}</span><h2>${r.name}</h2><p>${r.sum}</p></div>
+      <div class="thumbs"><div class="t">${logoSVG(r, S.A)}</div><div class="t">${logoSVG(r, S.B)}</div><p>一辺 30mm に縮小した見本。小さくしても2つを見分けられるかを確かめます。</p></div>`;
+  }
+  function renderStage(r, S) {
+    const el = $('#stage');
+    el.hidden = !r;
+    el.innerHTML = r ? stageHTML(r, S) : '';
+  }
+
+  /* ── ルールの詳細：読み方と書き出し。o.n は見出しの番号、o.back は一覧へ戻るボタン ── */
+  function detailHTML(r, S, o) {
+    o = o || {};
     const lg = legendBlock(r, 150), mp = mappingBlock(r, S.A, S.B, 6);
-    const logo = (dg, key) => `<div class="logo">${logoSVG(r, dg)}<p class="digits">${group(dg)}</p>
-      <div class="acts"><button type="button" data-dl="svg" data-key="${key}">SVG</button><button type="button" data-dl="png" data-key="${key}">PNG</button></div></div>`;
+    const h = (i, t) => `<h2 class="step-h">${o.n ? `<span class="no">${o.n[i]}</span>` : ''}${t}</h2>`;
+    const dl = key => `<div class="dl"><span>ロゴ ${key}<small>${group(S[key])}</small></span><button type="button" data-dl="svg" data-key="${key}">SVG</button><button type="button" data-dl="png" data-key="${key}">PNG</button></div>`;
     return `
-      ${withBack ? '<button type="button" class="back" data-back>← 一覧へ戻る</button>' : ''}
-      <div class="detail-head"><span class="cat">${r.cat}</span><h2>${r.name}</h2><p>${r.sum}</p></div>
-      <div class="cols">
-        <div class="left">
-          <section class="panel"><h3>ロゴ</h3><div class="logos">${logo(S.A, 'A')}${logo(S.B, 'B')}</div></section>
-          <section class="panel"><h3>縮小見本(一辺 30mm)</h3><div class="thumbs"><div class="t">${logoSVG(r, S.A)}</div><div class="t">${logoSVG(r, S.B)}</div><p>画面上の実寸は環境によって前後します。</p></div></section>
-          <section class="panel"><h3>ほかの数字列での例</h3><div class="vars">${SAMPLES.map(n => `<figure>${logoSVG(r, n)}<figcaption>${n}</figcaption></figure>`).join('')}</div></section>
-        </div>
-        <div class="right">
-          <section class="panel legend"><h3>数字と表現の対応</h3><p class="note">桁や項目にカーソルを合わせると、ロゴの該当する部分だけが残ります。</p><svg id="mapSvg" viewBox="-1 0 152 ${mp.h}" role="img" aria-label="${r.map.map(([p, v, l]) => p.join('・') + '桁目は' + v + '：' + l).join('、')}">${mp.inner}</svg></section>
-          <section class="panel legend"><h3>凡例</h3><svg viewBox="-1 0 152 ${lg.h}" role="img" aria-label="数字と造形の対応">${lg.inner}</svg></section>
-          <section class="panel"><h3>手順</h3><ol class="steps">${r.steps.map(t => `<li>${t}</li>`).join('')}</ol></section>
-        </div>
-      </div>
+      ${o.back ? '<button type="button" class="back" data-back>← 一覧へ戻る</button>' : ''}
+      <section class="panel legend">
+        ${h(0, 'このロゴの読み方')}
+        <p class="lead">どの桁が、ロゴのどの部分になっているかを示します。下の図の桁や項目に触れると、ロゴの該当する部分だけが残ります。</p>
+        <button type="button" class="primary" data-play>読み方を見る(1桁目から順に)</button>
+        <h3>数字と表現の対応</h3>
+        <svg id="mapSvg" viewBox="-1 0 152 ${mp.h}" role="img" aria-label="${r.map.map(([p, v, l]) => p.join('・') + '桁目は' + v + '：' + l).join('、')}">${mp.inner}</svg>
+        <h3>凡例(数字 0〜9 がどう変わるか)</h3>
+        <svg viewBox="-1 0 152 ${lg.h}" role="img" aria-label="数字と造形の対応">${lg.inner}</svg>
+        <h3>つくり方の手順</h3>
+        <ol class="steps">${r.steps.map(t => `<li>${t}</li>`).join('')}</ol>
+        <h3>ほかの数字列での例</h3>
+        <div class="vars">${SAMPLES.map(n => `<figure>${logoSVG(r, n)}<figcaption>${n}</figcaption></figure>`).join('')}</div>
+      </section>
       <section class="panel">
-        <h3>A3 シート</h3>
-        <div class="sheet-form">
-          <label>タイトル<input id="fTitle" value="${esc(S.title)}" placeholder="${r.name}"></label>
-          <label>学生番号<input id="fSid" value="${esc(S.sid)}" placeholder="12345678"></label>
-          <label>氏名<input id="fName" value="${esc(S.name)}" placeholder="氏名"></label>
-          <button type="button" data-sheet="svg">SVG</button>
-          <button type="button" data-sheet="png">PNG</button>
-          <button type="button" class="primary" data-sheet="print">印刷</button>
-        </div>
-        <div class="sheet-box" id="sheetBox">${sheetOf(r, S)}</div>
+        ${h(1, '書き出す')}
+        <p class="lead">ロゴを1点ずつ画像にするか、提出用の A3 シートにまとめます。</p>
+        <div class="dls">${dl('A')}${dl('B')}</div>
+        <details class="sheet"${S.sheetOpen ? ' open' : ''}>
+          <summary>提出用に A3 シートにまとめる</summary>
+          <p class="lead">ロゴ2点、数字列、縮小見本、手順、凡例を、A3 横の1枚にまとめます。</p>
+          <div class="sheet-form">
+            <label>タイトル<input id="fTitle" value="${esc(S.title)}" placeholder="${r.name}"></label>
+            <label>学生番号<input id="fSid" value="${esc(S.sid)}" placeholder="12345678"></label>
+            <label>氏名<input id="fName" value="${esc(S.name)}" placeholder="氏名"></label>
+            <button type="button" data-sheet="svg">SVG</button>
+            <button type="button" data-sheet="png">PNG</button>
+            <button type="button" class="primary" data-sheet="print">印刷</button>
+          </div>
+          <div class="sheet-box" id="sheetBox">${sheetOf(r, S)}</div>
+        </details>
       </section>`;
   }
 
   /* ── 詳細表示の中の操作。getRule() は表示中のルール(なければ null) ── */
   function bind(root, getRule, S) {
+    // 対応図 → ロゴの強調。pos は桁番号(文字列)の配列、null で解除
+    function highlight(pos) {
+      document.querySelectorAll('.logos').forEach(box => {
+        box.classList.toggle('hl', !!pos);
+        box.querySelectorAll('[data-d]').forEach(el => {
+          el.classList.toggle('on', !!pos && el.dataset.d.split(' ').some(n => pos.includes(n)));
+        });
+      });
+      const key = pos ? pos.join(' ') : null;
+      root.querySelectorAll('.hit').forEach(el => el.classList.toggle('now', el.dataset.pos === key));
+    }
+    let pinned = null, timer = null, playBtn = null;
+    function stop() {
+      if (!timer) return;
+      clearInterval(timer); timer = null;
+      if (playBtn && playBtn.isConnected) playBtn.textContent = '読み方を見る(1桁目から順に)';
+      highlight(pinned);
+    }
+    function play(btn) {
+      let i = 0;
+      pinned = null; playBtn = btn;
+      btn.textContent = '止める';
+      const tick = () => { if (!btn.isConnected || ++i > 12) return stop(); highlight([String(i)]); };
+      tick();
+      timer = setInterval(tick, 800);
+    }
+
     root.addEventListener('click', e => {
+      const hit = e.target.closest('.hit');
+      if (hit) {   // タップでも使えるよう、押した桁や項目を強調したままにする。もう一度押すと解除
+        stop();
+        const pos = hit.dataset.pos.split(' ');
+        pinned = hit.classList.contains('now') && pinned && pinned.join(' ') === hit.dataset.pos ? null : pos;
+        return highlight(pinned);
+      }
       const b = e.target.closest('button'), r = getRule();
       if (!b || !r) return;
+      if ('play' in b.dataset) return timer ? stop() : play(b);
+      stop();
       if (b.dataset.dl) {
         const dg = S[b.dataset.key], svg = clean(logoSVG(r, dg, 2000)), name = `${r.id}_${dg}`;
         b.dataset.dl === 'svg' ? saveSVG(svg, name + '.svg') : savePNG(svg, 2000, 2000, name + '.png');
@@ -106,6 +163,7 @@
         else { $('#printArea').innerHTML = svg; window.print(); }
       }
     });
+    root.addEventListener('toggle', e => { if (e.target.matches('details.sheet')) S.sheetOpen = e.target.open; }, true);
     root.addEventListener('input', e => {
       const k = { fTitle: 'title', fSid: 'sid', fName: 'name' }[e.target.id], r = getRule();
       if (!k || !r) return;
@@ -113,21 +171,15 @@
       $('#sheetBox').innerHTML = sheetOf(r, S);
     });
 
-    // 対応図 → ロゴの強調
-    function highlight(pos) {
-      const box = root.querySelector('.logos');
-      if (!box) return;
-      box.classList.toggle('hl', !!pos);
-      box.querySelectorAll('[data-d]').forEach(el => {
-        el.classList.toggle('on', !!pos && el.dataset.d.split(' ').some(n => pos.includes(n)));
-      });
-    }
     const posOf = e => { const t = e.target.closest && e.target.closest('.hit'); return t ? t.dataset.pos.split(' ') : null; };
-    root.addEventListener('pointerover', e => { const p = posOf(e); if (p) highlight(p); });
-    root.addEventListener('pointerout', e => { if (posOf(e)) highlight(null); });
-    root.addEventListener('focusin', e => { const p = posOf(e); if (p) highlight(p); });
-    root.addEventListener('focusout', e => { if (posOf(e)) highlight(null); });
+    const over = e => { const p = posOf(e); if (p && !timer) highlight(p); };
+    const out = e => { if (posOf(e) && !timer) highlight(pinned); };
+    root.addEventListener('pointerover', over);
+    root.addEventListener('pointerout', out);
+    root.addEventListener('focusin', over);
+    root.addEventListener('focusout', out);
+    root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.hit')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
   }
 
-  MN.view = { initNums, detailHTML, bind };
+  MN.view = { initNums, detailHTML, renderStage, bind };
 })();

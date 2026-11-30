@@ -15,7 +15,7 @@ button:hover { border-color: var(--ink); }
 button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
 button:focus-visible, input:focus-visible, .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.top { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: end; }
+.top { background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: end; justify-content: space-between; }
 .brand h1 { margin: 0; font-size: 19px; line-height: 1.3; }
 .brand p { margin: 2px 0 0; font-size: 12.5px; color: var(--sub); }
 .pages { display: flex; gap: 4px; align-self: end; }
@@ -46,8 +46,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px; }
 .card p { margin: 4px 0 0; font-size: 13px; color: var(--sub); line-height: 1.6; }
 .empty { color: var(--sub); }
 
-.picker-h { margin: 0 0 10px; font-size: 14px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .tiles button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; font-size: 13px; }
 .tiles button small { font-size: 10.5px; opacity: .75; line-height: 1.2; }
 .tiles button svg { width: 56px; height: 56px; display: block; }
@@ -73,8 +72,6 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px; }
 .logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
 .logo svg { display: block; width: 100%; height: auto; }
 .logo .digits { margin: 8px 0; text-align: center; font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .08em; }
-.logo .acts { display: flex; gap: 8px; justify-content: center; }
-.logo .acts button { font-size: 13px; padding: 6px 12px; }
 
 .thumbs { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .thumbs .t { width: 30mm; height: 30mm; border: 1px solid var(--line); }
@@ -96,14 +93,57 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px; }
 .sheet-box { border: 1px solid var(--line); background: #fff; overflow-x: auto; }
 .sheet-box svg { display: block; width: 100%; min-width: 640px; height: auto; }
 
-.note { margin: -4px 0 10px; font-size: 12.5px; color: var(--sub); }
+.note { margin: 0; font-size: 12.5px; color: var(--sub); }
 .hint { display: none; }
 .hit { cursor: pointer; outline: none; }
 .hit:hover, .hit:focus-visible { fill: rgba(31, 79, 216, .1); }
+.hit.now { fill: rgba(31, 79, 216, .2); }
 .logos [data-d] { transition: opacity .15s; }
 .logos.hl [data-d] { opacity: .1; }
 .logos.hl [data-d].on { opacity: 1; }
 .logos.hl .hint.on { display: inline; }
+
+/* 導入 */
+.intro { margin-bottom: 20px; max-width: 860px; }
+.intro h2 { margin: 0 0 6px; font-size: 24px; line-height: 1.35; }
+.intro p { margin: 0; }
+.flow { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0; margin: 14px 0 0; font-size: 13.5px; }
+.flow li { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; line-height: 1.4; }
+.flow li + li { position: relative; margin-left: 22px; }
+.flow li + li::before { content: '→'; position: absolute; left: -24px; top: 50%; transform: translateY(-50%); color: var(--sub); }
+.flow small { font-size: 11px; color: var(--sub); }
+.intro details { margin-top: 12px; font-size: 13.5px; }
+.intro summary, .sheet summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.intro ul { margin: 8px 0 0; padding-left: 1.3em; color: var(--sub); }
+
+/* 手順の列と、できたロゴの枠 */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); gap: 24px; align-items: start; }
+.work > .col { grid-column: 1; grid-row: 1; min-width: 0; }
+.work > .stage { grid-column: 2; grid-row: 1; position: sticky; top: 16px; margin: 0; }
+.work.single { grid-template-columns: minmax(0, 1fr); }
+.stage-label { margin: 0 0 10px; font-size: 12px; font-weight: 700; color: var(--sub); }
+.stage .logos { grid-template-columns: 1fr 1fr; gap: 12px; }
+.stage .logo .digits { margin: 6px 0 0; font-size: 12px; }
+.stage-info { margin: 14px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.stage-info .cat { font-size: 12px; color: var(--sub); }
+.stage-info h2 { margin: 0; font-size: 18px; line-height: 1.35; }
+.stage-info p { margin: 4px 0 0; font-size: 13px; color: var(--sub); line-height: 1.6; }
+.stage .thumbs p { flex-basis: 100%; }
+
+.step-h { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 17px; line-height: 1.4; }
+.no { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
+.lead { margin: 0 0 14px; font-size: 13.5px; color: var(--sub); }
+.tip { margin: 12px 0 0; font-size: 13.5px; }
+.tip + .opts { margin-top: 16px; }
+.tip b { margin-right: .6em; }
+.panel h3 { margin-top: 22px; }
+.legend > svg { max-width: 760px; }
+.dls { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.dl { display: flex; align-items: center; gap: 8px; }
+.dl span { display: flex; flex-direction: column; font-size: 13.5px; line-height: 1.3; margin-right: 4px; }
+.dl small { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: var(--sub); }
+.sheet { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sheet[open] summary { margin-bottom: 10px; }
 
 #printArea { display: none; }
 @page { size: A3 landscape; margin: 0; }
@@ -112,8 +152,23 @@ main { max-width: 1320px; margin: 0 auto; padding: 24px; }
   #printArea { display: block; }
   #printArea svg { width: 420mm; height: 297mm; display: block; }
 }
+@media (max-width: 900px) {
+  /* 1列にし、できたロゴを小さくして画面の上に留める */
+  .work { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .work > .col, .work > .stage { grid-column: 1; grid-row: auto; }
+  .work > .stage { top: 0; z-index: 4; padding: 10px 14px; border-radius: 0 0 12px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 14px; align-items: center; box-shadow: 0 4px 12px rgba(0, 0, 0, .08); }
+  .stage-label, .stage .thumbs, .stage-info p { display: none; }
+  .stage .logos { grid-template-columns: 84px 84px; gap: 8px; }
+  .stage .logo .digits { display: none; }
+  .stage-info { margin: 0; padding: 0; border: 0; }
+  .stage-info h2 { font-size: 15px; }
+}
 @media (max-width: 600px) {
   .top { padding: 12px 16px; }
+  .tiles { gap: 6px; }
+  .tiles button { padding: 8px 2px; font-size: 10.5px; justify-content: flex-start; white-space: nowrap; }
+  .tiles button small { font-size: 9px; white-space: normal; }
+  .tiles button svg { width: 44px; height: 44px; }
   main { padding: 16px; }
   .nums input { width: 100%; }
   .nums label { flex: 1 1 100%; }

@@ -1,5 +1,5 @@
 'use strict';
-/* 分類から：8つの分類(配置のしかた)と、数字の表し方を組み合わせて汎用的な図形をつくる */
+/* ルールをつくる：8つの分類(配置のしかた)と、数字の表し方を組み合わせて汎用的な図形をつくる */
 (function () {
   const { TAU, f, pol, P, deg, arc, T, hint, circle, line, R, ALL, view } = MN;
   const C = 100, K = '#111';
@@ -547,13 +547,19 @@
   const S = { A: '', B: '', title: '', sid: '', name: '' };
   const st = { layout: 'yoko', chara: 'bot', off: { bot: [], limb: [] }, axis: 'order', enc: 'size', link: 'line', alink: 'outline', ink: 0 };
   const AXIS = {
-    yoko: [['order', '並び順 → よこ、数字 → 図形'], ['value', '数字 → よこ、並び順 → 大きさ']],
-    tateyoko: [['order', '並び順 → よこ、数字 → たて'], ['value', '数字 → よこ、並び順 → たて'], ['pair', '2桁ずつ →(よこ, たて)']],
-    grid: [['order', '並び順 → マス、数字 → 図形'], ['col', '数字 → 列、並び順 → 行'], ['row', '並び順 → 列、数字 → 行'], ['pair', '2桁ずつ →(列, 行)']],
-    center: [['order', '並び順 → きょり、数字 → 輪'], ['value', '数字 → きょり、並び順 → 太さ']],
-    corners: [['order', '3桁ずつ → 隅の図形'], ['coord', '3桁ずつ →(よこ, たて, 大きさ)']],
-    tri: [['order', '4桁ずつ → 頂点の図形'], ['tern', '3桁ずつ → 3頂点への比率']],
-    polar: [['order', '並び順 → むき、数字 → きょり'], ['value', '数字 → むき、並び順 → きょり'], ['pair', '2桁ずつ →(むき, きょり)']],
+    yoko: [['order', '並び順をよこ位置に、数字を図形に'], ['value', '数字をよこ位置に、並び順を大きさに']],
+    tateyoko: [['order', '並び順をよこ、数字をたてに'], ['value', '数字をよこ、並び順をたてに'], ['pair', '2桁ずつ(よこ, たて)の点に']],
+    grid: [['order', '並び順をマスに、数字を図形に'], ['col', '数字を列、並び順を行に'], ['row', '並び順を列、数字を行に'], ['pair', '2桁ずつ(列, 行)のマスに']],
+    center: [['order', '並び順をきょりに、数字を輪に'], ['value', '数字をきょりに、並び順を太さに']],
+    corners: [['order', '3桁ずつ、隅に置く図形に'], ['coord', '3桁ずつ(よこ, たて, 大きさ)に']],
+    tri: [['order', '4桁ずつ、頂点に置く図形に'], ['tern', '3桁ずつ、3つの頂点への比率に']],
+    polar: [['order', '並び順をむき、数字をきょりに'], ['value', '数字をむき、並び順をきょりに'], ['pair', '2桁ずつ(むき, きょり)の点に']],
+  };
+  // 置き方ごとの、ひとことの説明
+  const TIP = {
+    yoko: '1本のよこ軸の上に並べます。', tateyoko: 'よこ・たての2本の軸で、位置を決めます。', polar: '中心から見た向きと、中心からの距離で、位置を決めます。',
+    grid: 'マス目の中に置きます。', corners: '正方形の四隅に分けて置きます。', tri: '三角形の3つの頂点を基準に置きます。',
+    center: '1つの中心に、輪を重ねます。', chara: '顔や体の部分に置き換えて、キャラクターにします。',
   };
   const picker = document.querySelector('#picker'), app = document.querySelector('#app');
   let rule = null;
@@ -561,14 +567,14 @@
   const seg = (key, label, items) => `<fieldset><legend>${label}</legend><div class="seg">${items.map(([v, t]) => `<button type="button" data-set="${key}" data-val="${v}" aria-pressed="${String(st[key]) === String(v)}">${t}</button>`).join('')}</div></fieldset>`;
   function render() {
     const L = LAYOUTS.find(l => l.id === st.layout);
-    let opts = '';
+    let opts = '', place = '';
     if (AXIS[L.id]) {
       if (!AXIS[L.id].some(([v]) => v === st.axis)) st.axis = 'order';
-      opts += seg('axis', '軸への割り当て', AXIS[L.id]);
+      place = seg('axis', '何を位置で表すか', AXIS[L.id]);
     }
-    if (L.kind === 'slot' && st.axis === 'order') opts += seg('enc', '数字の表し方', Object.entries(ENC).map(([k, e]) => [k, e.n]));
-    if (L.kind === 'points') opts += seg('link', '点のつなぎ方', Object.entries(LINK));
-    if (L.kind === 'anchor') opts += seg('alink', '位置どうしの線', Object.entries(ALINK));
+    if (L.kind === 'slot' && st.axis === 'order') opts += seg('enc', '数字を何で表すか', Object.entries(ENC).map(([k, e]) => [k, e.n]));
+    if (L.kind === 'points') opts += seg('link', '点をどうつなぐか', Object.entries(LINK));
+    if (L.kind === 'anchor') opts += seg('alink', '点どうしを結ぶか', Object.entries(ALINK));
     if (L.kind === 'chara') {
       const off = st.off[st.chara], parts = (st.chara === 'limb' ? limbRule() : botRule()).parts;
       opts += seg('chara', 'キャラクターの型', Object.entries(CHARA));
@@ -576,11 +582,21 @@
       if (off.length) opts += `<p class="note" style="flex-basis:100%;margin:0">固定した部分があるため、12桁のうち ${parts.filter(([k]) => off.includes(k)).reduce((a, p) => a + Object.keys(p[2]).length, 0)} 桁は形に反映されません。課題の「12桁すべてを使う」という条件を満たすには、すべての部分を選んでください。</p>`;
     }
     if (L.kind !== 'chara') opts += seg('ink', '色', INKS.map((k, i) => [i, `<span class="sw" style="background:${k.c}"></span>${k.n}`]));
-    picker.innerHTML = `<h2 class="picker-h">分類(数字の配置のしかた)</h2>
-      <div class="tiles">${LAYOUTS.map(l => `<button type="button" data-set="layout" data-val="${l.id}" aria-pressed="${l.id === st.layout}">${icon(l.id)}${l.cat}<small>${l.coord || '&nbsp;'}</small></button>`).join('')}</div>
-      <div class="opts">${opts}</div>`;
+    picker.innerHTML = `<section class="panel">
+        <h2 class="step-h"><span class="no">2</span>配置するルールを決める</h2>
+        <p class="lead">数字を置き換えた図形を、どう配置するか。そのルールを8つの型から選びます。</p>
+        <div class="tiles">${LAYOUTS.map(l => `<button type="button" data-set="layout" data-val="${l.id}" aria-pressed="${l.id === st.layout}">${icon(l.id)}${l.cat}<small>${l.coord || '&nbsp;'}</small></button>`).join('')}</div>
+        <p class="tip"><b>${L.cat}</b>${TIP[L.id]}</p>
+        ${place ? `<div class="opts">${place}</div>` : ''}
+      </section>
+      <section class="panel">
+        <h2 class="step-h"><span class="no">3</span>数字を何で表すか</h2>
+        <p class="lead">形・大きさ・色・線など、数字を置き換える表現を選びます。</p>
+        <div class="opts">${opts}</div>
+      </section>`;
     rule = build(st);
-    app.innerHTML = view.detailHTML(rule, S, false);
+    view.renderStage(rule, S);
+    app.innerHTML = view.detailHTML(rule, S, { n: [4, 5] });
   }
 
   picker.addEventListener('click', e => {
